@@ -157,8 +157,8 @@ function ExamPage() {
                     <Calendar
                       mode="single"
                       weekStartsOn={1}
-                      selected={form.exam_date ? parseISODate(form.exam_date) : undefined}
-                      defaultMonth={form.exam_date ? parseISODate(form.exam_date) : form.session_month && form.session_year ? new Date(Number(form.session_year), Number(form.session_month) - 1, 1) : undefined}
+                      {...(form.exam_date ? { selected: parseISODate(form.exam_date) } : {})}
+                      defaultMonth={form.exam_date ? parseISODate(form.exam_date) : form.session_month && form.session_year ? new Date(Number(form.session_year), Number(form.session_month) - 1, 1) : new Date()}
                       onSelect={(d) => setForm({ ...form, exam_date: d ? format(d, "yyyy-MM-dd") : "" })}
                       className="p-3 pointer-events-auto"
                     />
