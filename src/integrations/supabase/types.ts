@@ -18,6 +18,7 @@ export type Database = {
         Row: {
           code: string
           created_at: string
+          exam_date: string | null
           has_session: boolean
           id: string
           level: string
@@ -34,6 +35,7 @@ export type Database = {
         Insert: {
           code: string
           created_at?: string
+          exam_date?: string | null
           has_session?: boolean
           id?: string
           level: string
@@ -50,6 +52,7 @@ export type Database = {
         Update: {
           code?: string
           created_at?: string
+          exam_date?: string | null
           has_session?: boolean
           id?: string
           level?: string
