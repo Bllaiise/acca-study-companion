@@ -14,7 +14,98 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      exams: {
+        Row: {
+          code: string
+          created_at: string
+          has_session: boolean
+          id: string
+          level: string
+          name: string
+          notes: string | null
+          score: number | null
+          session_month: number | null
+          session_year: number | null
+          sort_order: number
+          status: string
+          target_hours: number | null
+          user_id: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          has_session?: boolean
+          id?: string
+          level: string
+          name: string
+          notes?: string | null
+          score?: number | null
+          session_month?: number | null
+          session_year?: number | null
+          sort_order: number
+          status?: string
+          target_hours?: number | null
+          user_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          has_session?: boolean
+          id?: string
+          level?: string
+          name?: string
+          notes?: string | null
+          score?: number | null
+          session_month?: number | null
+          session_year?: number | null
+          sort_order?: number
+          status?: string
+          target_hours?: number | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      study_sessions: {
+        Row: {
+          created_at: string
+          exam_id: string
+          id: string
+          minutes: number
+          note: string | null
+          studied_on: string
+          topic: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          exam_id: string
+          id?: string
+          minutes: number
+          note?: string | null
+          studied_on?: string
+          topic?: string | null
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          exam_id?: string
+          id?: string
+          minutes?: number
+          note?: string | null
+          studied_on?: string
+          topic?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "study_sessions_exam_id_fkey"
+            columns: ["exam_id"]
+            isOneToOne: false
+            referencedRelation: "exams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
