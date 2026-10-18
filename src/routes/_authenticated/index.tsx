@@ -16,7 +16,7 @@ export const Route = createFileRoute("/_authenticated/")({
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(examsQuery),
   component: Dashboard,
-  errorComponent: ({ error }) => <p className="py-10 text-destructive">{error.message}</p>,
+  errorComponent: ({ error }) => <p className="py-10 text-destructive">{error instanceof Error ? error.message : String(error)}</p>,
   notFoundComponent: () => <p className="py-10">Not found.</p>,
 });
 
@@ -52,11 +52,11 @@ function Dashboard() {
       <section className="rounded-xl border bg-card p-5">
         <p className="text-sm text-muted-foreground">Next exam</p>
         {next ? (
-          <Link to="/exam/$id" params={{ id: (next.exam as { id: string }).id }} className="mt-2 flex items-end justify-between gap-4">
+          <Link to="/exam/$id" params={{ id: next.exam.id }} className="mt-2 flex items-end justify-between gap-4">
             <div>
-              <p className="font-display text-2xl">{(next.exam as { code: string }).code}</p>
+              <p className="font-display text-2xl">{next.exam.code}</p>
               <p className="text-sm text-muted-foreground">
-                {(next.exam as { name: string }).name}, {sessionLabel(next.exam)}
+                {next.exam.name}, {sessionLabel(next.exam)}
               </p>
             </div>
             <div className="text-right">

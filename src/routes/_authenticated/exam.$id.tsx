@@ -27,7 +27,7 @@ export const Route = createFileRoute("/_authenticated/exam/$id")({
       context.queryClient.ensureQueryData(sessionsQuery(params.id)),
     ]),
   component: ExamPage,
-  errorComponent: ({ error }) => <p className="py-10 text-destructive">{error.message}</p>,
+  errorComponent: ({ error }) => <p className="py-10 text-destructive">{error instanceof Error ? error.message : String(error)}</p>,
   notFoundComponent: () => <p className="py-10">Exam not found.</p>,
 });
 

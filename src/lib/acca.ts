@@ -79,7 +79,8 @@ export function nextBooked<T extends ExamLike>(exams: T[], today = new Date()) {
     .map((e) => ({ exam: e, date: sessionDate(e) }))
     .filter((x): x is { exam: T; date: Date } => !!x.date && x.date >= start)
     .sort((a, b) => a.date.getTime() - b.date.getTime());
-  if (!upcoming.length) return null;
-  const days = Math.round((upcoming[0].date.getTime() - start.getTime()) / 86400000);
-  return { ...upcoming[0], days };
+  const first = upcoming[0];
+  if (!first) return null;
+  const days = Math.round((first.date.getTime() - start.getTime()) / 86400000);
+  return { ...first, days };
 }
