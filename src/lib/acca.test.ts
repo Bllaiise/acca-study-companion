@@ -27,5 +27,19 @@ describe("next exam", () => {
     const r = nextBooked([e("x", "booked", 12, 2026), e("x", "booked", 3, 2027)], new Date(2026, 10, 1));
     expect(r?.exam.session_month).toBe(12);
     expect(r?.days).toBe(30);
+    expect(r?.exact).toBe(false);
+  });
+  it("uses exact exam date when set and skips past dates", () => {
+    const r = nextBooked(
+      [
+        { ...e("x", "booked", 6, 2027), exam_date: "2027-06-07" },
+        { ...e("x", "booked", 3, 2027), exam_date: "2027-03-01" },
+        { ...e("x", "booked", 12, 2026), exam_date: "2026-12-02" },
+      ],
+      new Date(2027, 4, 24),
+    );
+    expect(r?.exact).toBe(true);
+    expect(r?.days).toBe(14);
+    expect(r?.date.getDate()).toBe(7);
   });
 });

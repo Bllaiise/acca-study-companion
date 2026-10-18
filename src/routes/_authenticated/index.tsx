@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { examsQuery } from "@/lib/queries";
 import { LEVELS, TOTAL_REQUIRED, nextBooked, progressByLevel, sessionLabel, totalProgress } from "@/lib/acca";
+import { format } from "date-fns";
 import { Progress } from "@/components/ui/progress";
 import { StatusChip } from "@/components/StatusChip";
 
@@ -56,7 +57,10 @@ function Dashboard() {
             <div>
               <p className="font-display text-2xl">{next.exam.code}</p>
               <p className="text-sm text-muted-foreground">
-                {next.exam.name}, {sessionLabel(next.exam)}
+                {next.exam.name}
+              </p>
+              <p className="text-sm text-muted-foreground">
+                {next.exact ? format(next.date, "EEE d MMMM yyyy") : `${sessionLabel(next.exam)}, date not set`}
               </p>
             </div>
             <div className="text-right">

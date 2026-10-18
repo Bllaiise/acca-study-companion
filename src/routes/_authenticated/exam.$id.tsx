@@ -10,6 +10,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { format } from "date-fns";
+import { CalendarIcon } from "lucide-react";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { parseISODate } from "@/lib/acca";
 import { Progress } from "@/components/ui/progress";
 
 export const Route = createFileRoute("/_authenticated/exam/$id")({
@@ -47,6 +52,7 @@ function ExamPage() {
     score: exam.score?.toString() ?? "",
     target_hours: exam.target_hours?.toString() ?? "",
     notes: exam.notes ?? "",
+    exam_date: exam.exam_date ?? "",
   });
 
   const save = useMutation({
@@ -61,6 +67,7 @@ function ExamPage() {
           score: exam.has_session ? score : null,
           target_hours: form.target_hours === "" ? null : Number(form.target_hours),
           notes: form.notes || null,
+          exam_date: exam.has_session && form.exam_date ? form.exam_date : null,
         })
         .eq("id", id);
       if (error) throw error;
@@ -134,6 +141,34 @@ function ExamPage() {
                     </option>
                   ))}
                 </select>
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <Label>Exam date</Label>
+              <div className="flex items-center gap-2">
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button type="button" variant="outline" className="h-10 flex-1 justify-start font-normal">
+                      <CalendarIcon />
+                      {form.exam_date ? format(parseISODate(form.exam_date), "EEE d MMMM yyyy") : <span className="text-muted-foreground">Not set</span>}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                      mode="single"
+                      weekStartsOn={1}
+                      selected={form.exam_date ? parseISODate(form.exam_date) : undefined}
+                      defaultMonth={form.exam_date ? parseISODate(form.exam_date) : form.session_month && form.session_year ? new Date(Number(form.session_year), Number(form.session_month) - 1, 1) : undefined}
+                      onSelect={(d) => setForm({ ...form, exam_date: d ? format(d, "yyyy-MM-dd") : "" })}
+                      className="p-3 pointer-events-auto"
+                    />
+                  </PopoverContent>
+                </Popover>
+                {form.exam_date && (
+                  <Button type="button" variant="ghost" onClick={() => setForm({ ...form, exam_date: "" })}>
+                    Clear
+                  </Button>
+                )}
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">

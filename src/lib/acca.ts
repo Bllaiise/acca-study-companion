@@ -45,6 +45,7 @@ export interface ExamLike {
   status: string;
   session_month: number | null;
   session_year: number | null;
+  exam_date?: string | null;
 }
 
 export const isDone = (s: string) => s === "passed" || s === "exempt";
@@ -61,10 +62,20 @@ export function totalProgress(exams: ExamLike[]) {
   return progressByLevel(exams).reduce((n, l) => n + l.done, 0);
 }
 
-/** ACCA sessions: treat the exam date as the first day of the session month. */
-export function sessionDate(e: ExamLike): Date | null {
+export function parseISODate(d: string): Date {
+  const [y, m, day] = d.split("-").map(Number);
+  return new Date(y!, m! - 1, day!);
+}
+
+/** Exact exam date when set, otherwise the first day of the session month (approximate). */
+export function examDate(e: ExamLike): { date: Date; exact: boolean } | null {
+  if (e.exam_date) return { date: parseISODate(e.exam_date), exact: true };
   if (!e.session_month || !e.session_year) return null;
-  return new Date(e.session_year, e.session_month - 1, 1);
+  return { date: new Date(e.session_year, e.session_month - 1, 1), exact: false };
+}
+
+export function sessionDate(e: ExamLike): Date | null {
+  return examDate(e)?.date ?? null;
 }
 
 export function sessionLabel(e: ExamLike): string {
@@ -76,8 +87,9 @@ export function nextBooked<T extends ExamLike>(exams: T[], today = new Date()) {
   const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   const upcoming = exams
     .filter((e) => e.status === "booked")
-    .map((e) => ({ exam: e, date: sessionDate(e) }))
-    .filter((x): x is { exam: T; date: Date } => !!x.date && x.date >= start)
+    .map((e) => ({ exam: e, d: examDate(e) }))
+    .filter((x): x is { exam: T; d: { date: Date; exact: boolean } } => !!x.d && x.d.date >= start)
+    .map((x) => ({ exam: x.exam, date: x.d.date, exact: x.d.exact }))
     .sort((a, b) => a.date.getTime() - b.date.getTime());
   const first = upcoming[0];
   if (!first) return null;
