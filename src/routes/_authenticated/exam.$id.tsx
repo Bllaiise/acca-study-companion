@@ -1,0 +1,291 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { examQuery, sessionsQuery } from "@/lib/queries";
+import { PASS_MARK, SESSION_MONTHS, STATUS_LABELS, STATUS_ORDER } from "@/lib/acca";
+import { StatusChip } from "@/components/StatusChip";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Progress } from "@/components/ui/progress";
+
+export const Route = createFileRoute("/_authenticated/exam/$id")({
+  head: () => ({
+    meta: [
+      { title: "Exam | ACCA tracker" },
+      { name: "description", content: "Plan and log study for one ACCA exam." },
+      { property: "og:title", content: "Exam | ACCA tracker" },
+      { property: "og:description", content: "Plan and log study for one ACCA exam." },
+    ],
+  }),
+  loader: ({ context, params }) =>
+    Promise.all([
+      context.queryClient.ensureQueryData(examQuery(params.id)),
+      context.queryClient.ensureQueryData(sessionsQuery(params.id)),
+    ]),
+  component: ExamPage,
+  errorComponent: ({ error }) => <p className="py-10 text-destructive">{error instanceof Error ? error.message : String(error)}</p>,
+  notFoundComponent: () => <p className="py-10">Exam not found.</p>,
+});
+
+const selectCls =
+  "h-10 w-full rounded-md border border-input bg-background px-3 text-base focus:outline-none focus:ring-2 focus:ring-ring";
+
+function ExamPage() {
+  const { id } = Route.useParams();
+  const { data: exam } = useSuspenseQuery(examQuery(id));
+  const { data: sessions } = useSuspenseQuery(sessionsQuery(id));
+  const qc = useQueryClient();
+
+  const [form, setForm] = useState({
+    status: exam.status,
+    session_month: exam.session_month?.toString() ?? "",
+    session_year: exam.session_year?.toString() ?? "",
+    score: exam.score?.toString() ?? "",
+    target_hours: exam.target_hours?.toString() ?? "",
+    notes: exam.notes ?? "",
+  });
+
+  const save = useMutation({
+    mutationFn: async () => {
+      const score = form.score === "" ? null : Math.max(0, Math.min(100, Number(form.score)));
+      const { error } = await supabase
+        .from("exams")
+        .update({
+          status: form.status,
+          session_month: exam.has_session && form.session_month ? Number(form.session_month) : null,
+          session_year: exam.has_session && form.session_year ? Number(form.session_year) : null,
+          score: exam.has_session ? score : null,
+          target_hours: form.target_hours === "" ? null : Number(form.target_hours),
+          notes: form.notes || null,
+        })
+        .eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["exams"] });
+      qc.invalidateQueries({ queryKey: ["exam", id] });
+      toast.success("Saved");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const totalMinutes = sessions.reduce((n, s) => n + s.minutes, 0);
+  const hours = totalMinutes / 60;
+  const target = exam.target_hours ?? 0;
+  const year = new Date().getFullYear();
+
+  return (
+    <div className="space-y-10 pt-4">
+      <div>
+        <Link to="/" className="text-sm text-muted-foreground hover:text-foreground">
+          Back
+        </Link>
+        <div className="mt-3 flex items-start justify-between gap-3">
+          <div>
+            <h1 className="text-3xl">{exam.code}</h1>
+            <p className="text-muted-foreground">{exam.name}</p>
+          </div>
+          <StatusChip status={exam.status} className="mt-2" />
+        </div>
+      </div>
+
+      <form
+        className="space-y-5"
+        onSubmit={(e) => {
+          e.preventDefault();
+          save.mutate();
+        }}
+      >
+        <div className="space-y-1.5">
+          <Label htmlFor="status">Status</Label>
+          <select id="status" className={selectCls} value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
+            {STATUS_ORDER.map((s) => (
+              <option key={s} value={s}>
+                {STATUS_LABELS[s]}
+              </option>
+            ))}
+          </select>
+        </div>
+        {exam.has_session && (
+          <>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="month">Session</Label>
+                <select id="month" className={selectCls} value={form.session_month} onChange={(e) => setForm({ ...form, session_month: e.target.value })}>
+                  <option value="">None</option>
+                  {SESSION_MONTHS.map((m) => (
+                    <option key={m.value} value={m.value}>
+                      {m.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="year">Year</Label>
+                <select id="year" className={selectCls} value={form.session_year} onChange={(e) => setForm({ ...form, session_year: e.target.value })}>
+                  <option value="">None</option>
+                  {Array.from({ length: 10 }, (_, i) => year - 4 + i).map((y) => (
+                    <option key={y} value={y}>
+                      {y}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="score">Score</Label>
+                <Input id="score" type="number" inputMode="numeric" min={0} max={100} value={form.score} onChange={(e) => setForm({ ...form, score: e.target.value })} />
+                <p className="text-xs text-muted-foreground">Pass mark {PASS_MARK}</p>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="target">Target hours</Label>
+                <Input id="target" type="number" inputMode="numeric" min={0} value={form.target_hours} onChange={(e) => setForm({ ...form, target_hours: e.target.value })} />
+              </div>
+            </div>
+          </>
+        )}
+        <div className="space-y-1.5">
+          <Label htmlFor="notes">Notes</Label>
+          <Textarea id="notes" rows={4} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
+        </div>
+        <Button type="submit" disabled={save.isPending}>
+          Save
+        </Button>
+      </form>
+
+      {exam.has_session && (
+        <section className="space-y-5">
+          <h2 className="text-xl">Study log</h2>
+          <div>
+            <div className="mb-1.5 flex justify-between text-sm">
+              <span>{hours.toFixed(1)} hours logged</span>
+              <span className="text-muted-foreground">{target ? `Target ${target}` : "No target set"}</span>
+            </div>
+            <Progress value={target ? Math.min(100, (hours / target) * 100) : 0} className="h-2" />
+          </div>
+          <SessionForm examId={id} />
+          <ul className="divide-y rounded-xl border bg-card">
+            {sessions.length === 0 && <li className="px-4 py-3 text-muted-foreground">No sessions yet.</li>}
+            {sessions.map((s) => (
+              <SessionRow key={s.id} s={s} examId={id} />
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}
+
+type Session = { id: string; studied_on: string; minutes: number; topic: string | null; note: string | null };
+
+function SessionForm({ examId, initial, onDone }: { examId: string; initial?: Session; onDone?: () => void }) {
+  const qc = useQueryClient();
+  const today = new Date().toISOString().slice(0, 10);
+  const [f, setF] = useState({
+    studied_on: initial?.studied_on ?? today,
+    minutes: initial?.minutes?.toString() ?? "",
+    topic: initial?.topic ?? "",
+    note: initial?.note ?? "",
+  });
+  const m = useMutation({
+    mutationFn: async () => {
+      const row = { studied_on: f.studied_on, minutes: Number(f.minutes), topic: f.topic || null, note: f.note || null };
+      const { error } = initial
+        ? await supabase.from("study_sessions").update(row).eq("id", initial.id)
+        : await supabase.from("study_sessions").insert({ ...row, exam_id: examId });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["sessions", examId] });
+      if (!initial) setF({ studied_on: today, minutes: "", topic: "", note: "" });
+      onDone?.();
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+  return (
+    <form
+      className="space-y-3 rounded-xl border bg-card p-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        m.mutate();
+      }}
+    >
+      <div className="grid grid-cols-2 gap-3">
+        <div className="space-y-1.5">
+          <Label>Date</Label>
+          <Input type="date" required value={f.studied_on} onChange={(e) => setF({ ...f, studied_on: e.target.value })} />
+        </div>
+        <div className="space-y-1.5">
+          <Label>Minutes</Label>
+          <Input type="number" inputMode="numeric" min={1} required value={f.minutes} onChange={(e) => setF({ ...f, minutes: e.target.value })} />
+        </div>
+      </div>
+      <div className="space-y-1.5">
+        <Label>Topic</Label>
+        <Input value={f.topic} onChange={(e) => setF({ ...f, topic: e.target.value })} />
+      </div>
+      <div className="space-y-1.5">
+        <Label>Note</Label>
+        <Input value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} />
+      </div>
+      <div className="flex gap-2">
+        <Button type="submit" disabled={m.isPending}>
+          {initial ? "Save" : "Add session"}
+        </Button>
+        {onDone && (
+          <Button type="button" variant="ghost" onClick={onDone}>
+            Cancel
+          </Button>
+        )}
+      </div>
+    </form>
+  );
+}
+
+function SessionRow({ s, examId }: { s: Session; examId: string }) {
+  const qc = useQueryClient();
+  const [editing, setEditing] = useState(false);
+  const del = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.from("study_sessions").delete().eq("id", s.id);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["sessions", examId] }),
+  });
+  if (editing)
+    return (
+      <li className="p-2">
+        <SessionForm examId={examId} initial={s} onDone={() => setEditing(false)} />
+      </li>
+    );
+  const date = new Date(s.studied_on + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  return (
+    <li className="flex items-start gap-3 px-4 py-3">
+      <div className="min-w-0 flex-1">
+        <p>
+          {s.topic || "Study"} <span className="text-muted-foreground">, {s.minutes} min</span>
+        </p>
+        <p className="text-sm text-muted-foreground">
+          {date}
+          {s.note ? `. ${s.note}` : ""}
+        </p>
+      </div>
+      <button className="text-sm text-primary" onClick={() => setEditing(true)}>
+        Edit
+      </button>
+      <button
+        className="text-sm text-destructive"
+        onClick={() => {
+          if (confirm("Delete this session?")) del.mutate();
+        }}
+      >
+        Delete
+      </button>
+    </li>
+  );
+}
