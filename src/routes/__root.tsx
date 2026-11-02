@@ -83,7 +83,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "theme-color", content: "#ffffff" },
-      { name: "apple-mobile-web-app-title", content: "ACCA Companion" },
+      { name: "apple-mobile-web-app-title", content: "ACCA" },
     ],
     links: [
       {
