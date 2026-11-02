@@ -101,10 +101,10 @@ export async function fetchLinked(
   return out;
 }
 
-/** Average score as a percentage. Sources may send 0 to 1 or 0 to 100. */
+/** Average score, already a percentage (0 to 100, one decimal) in both apps. Shown to the whole percent. */
 export function scorePercent(avg: number | null): number | null {
   if (avg == null) return null;
-  return Math.round(avg <= 1 ? avg * 100 : avg);
+  return Math.round(Math.min(100, Math.max(0, avg)));
 }
 
 export function hoursMinutes(mins: number): string {

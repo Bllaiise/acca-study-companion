@@ -85,12 +85,7 @@ describe("linked progress", () => {
     expect(none).not.toHaveBeenCalled();
   });
   it("formats scores and minutes", () => {
-    expect([scorePercent(null), scorePercent(0.615), scorePercent(61.5), scorePercent(0)]).toEqual([
-      null,
-      62,
-      62,
-      0,
-    ]);
+    expect([null, 0.6, 1, 61.5, 100].map(scorePercent)).toEqual([null, 1, 1, 62, 100]);
     expect([hoursMinutes(45), hoursMinutes(60), hoursMinutes(340)]).toEqual([
       "45m",
       "1h",
