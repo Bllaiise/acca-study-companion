@@ -33,6 +33,13 @@ export function AppHeader() {
           ACCA Companion
         </Link>
         <div className="flex items-center gap-4 text-sm">
+          <Link
+            to="/settings"
+            className="text-muted-foreground hover:text-foreground"
+            activeProps={{ className: "text-primary" }}
+          >
+            Settings
+          </Link>
           <button onClick={toggleTheme} className="text-muted-foreground hover:text-foreground">
             {dark ? "Light" : "Dark"}
           </button>

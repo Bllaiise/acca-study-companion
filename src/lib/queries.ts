@@ -34,3 +34,27 @@ export const sessionsQuery = (examId: string) =>
       return data;
     },
   });
+
+export const linkedProgressQuery = queryOptions({
+  queryKey: ["linked-progress"],
+  queryFn: async () => {
+    const { data, error } = await supabase.from("linked_progress").select("*").order("exam_code");
+    if (error) throw error;
+    return data;
+  },
+});
+
+export const jobHealthQuery = queryOptions({
+  queryKey: ["job-health"],
+  staleTime: 10 * 60_000,
+  queryFn: async () => {
+    const { data, error } = await supabase
+      .from("job_runs")
+      .select("ran_at,ok,problems")
+      .order("ran_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (error) throw error;
+    return data;
+  },
+});

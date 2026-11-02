@@ -4,7 +4,14 @@ import { useId, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { examQuery, sessionsQuery } from "@/lib/queries";
-import { PASS_MARK, STATUS_LABELS, STATUS_ORDER, isOnDemand, monthsFor, ukTodayISO } from "@/lib/acca";
+import {
+  PASS_MARK,
+  STATUS_LABELS,
+  STATUS_ORDER,
+  isOnDemand,
+  monthsFor,
+  ukTodayISO,
+} from "@/lib/acca";
 import { StatusChip } from "@/components/StatusChip";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,6 +23,8 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { parseISODate } from "@/lib/acca";
 import { Progress } from "@/components/ui/progress";
+import { LinkedProgress } from "@/components/LinkedProgress";
+import { isLinkedCode } from "@/lib/linked-progress";
 
 export const Route = createFileRoute("/_authenticated/exam/$id")({
   head: () => ({
@@ -32,7 +41,11 @@ export const Route = createFileRoute("/_authenticated/exam/$id")({
       context.queryClient.ensureQueryData(sessionsQuery(params.id)),
     ]),
   component: ExamPage,
-  errorComponent: ({ error }) => <p className="py-10 text-destructive">{error instanceof Error ? error.message : String(error)}</p>,
+  errorComponent: ({ error }) => (
+    <p className="py-10 text-destructive">
+      {error instanceof Error ? error.message : String(error)}
+    </p>
+  ),
   notFoundComponent: () => <p className="py-10">Exam not found.</p>,
 });
 
@@ -111,7 +124,12 @@ function ExamPage() {
       >
         <div className="space-y-1.5">
           <Label htmlFor="status">Status</Label>
-          <select id="status" className={selectCls} value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
+          <select
+            id="status"
+            className={selectCls}
+            value={form.status}
+            onChange={(e) => setForm({ ...form, status: e.target.value })}
+          >
             {STATUS_ORDER.map((s) => (
               <option key={s} value={s}>
                 {STATUS_LABELS[s]}
@@ -124,7 +142,12 @@ function ExamPage() {
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label htmlFor="month">{onDemand ? "Month" : "Session"}</Label>
-                <select id="month" className={selectCls} value={form.session_month} onChange={(e) => setForm({ ...form, session_month: e.target.value })}>
+                <select
+                  id="month"
+                  className={selectCls}
+                  value={form.session_month}
+                  onChange={(e) => setForm({ ...form, session_month: e.target.value })}
+                >
                   <option value="">None</option>
                   {monthsFor(exam.code).map((m) => (
                     <option key={m.value} value={m.value}>
@@ -135,7 +158,12 @@ function ExamPage() {
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="year">Year</Label>
-                <select id="year" className={selectCls} value={form.session_year} onChange={(e) => setForm({ ...form, session_year: e.target.value })}>
+                <select
+                  id="year"
+                  className={selectCls}
+                  value={form.session_year}
+                  onChange={(e) => setForm({ ...form, session_year: e.target.value })}
+                >
                   <option value="">None</option>
                   {years.map((y) => (
                     <option key={y} value={y}>
@@ -150,9 +178,18 @@ function ExamPage() {
               <div className="flex items-center gap-2">
                 <Popover>
                   <PopoverTrigger asChild>
-                    <Button id="exam-date" type="button" variant="outline" className="h-10 flex-1 justify-start font-normal">
+                    <Button
+                      id="exam-date"
+                      type="button"
+                      variant="outline"
+                      className="h-10 flex-1 justify-start font-normal"
+                    >
                       <CalendarIcon />
-                      {form.exam_date ? format(parseISODate(form.exam_date), "EEE d MMMM yyyy") : <span className="text-muted-foreground">Not set</span>}
+                      {form.exam_date ? (
+                        format(parseISODate(form.exam_date), "EEE d MMMM yyyy")
+                      ) : (
+                        <span className="text-muted-foreground">Not set</span>
+                      )}
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-0" align="start">
@@ -160,12 +197,23 @@ function ExamPage() {
                       mode="single"
                       weekStartsOn={1}
                       {...(form.exam_date ? { selected: parseISODate(form.exam_date) } : {})}
-                      defaultMonth={form.exam_date ? parseISODate(form.exam_date) : form.session_month && form.session_year ? new Date(Number(form.session_year), Number(form.session_month) - 1, 1) : new Date()}
+                      defaultMonth={
+                        form.exam_date
+                          ? parseISODate(form.exam_date)
+                          : form.session_month && form.session_year
+                            ? new Date(Number(form.session_year), Number(form.session_month) - 1, 1)
+                            : new Date()
+                      }
                       onSelect={(d) =>
                         setForm({
                           ...form,
                           exam_date: d ? format(d, "yyyy-MM-dd") : "",
-                          ...(d && onDemand ? { session_month: String(d.getMonth() + 1), session_year: String(d.getFullYear()) } : {}),
+                          ...(d && onDemand
+                            ? {
+                                session_month: String(d.getMonth() + 1),
+                                session_year: String(d.getFullYear()),
+                              }
+                            : {}),
                         })
                       }
                       className="p-3 pointer-events-auto"
@@ -173,7 +221,11 @@ function ExamPage() {
                   </PopoverContent>
                 </Popover>
                 {form.exam_date && (
-                  <Button type="button" variant="ghost" onClick={() => setForm({ ...form, exam_date: "" })}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => setForm({ ...form, exam_date: "" })}
+                  >
                     Clear
                   </Button>
                 )}
@@ -182,24 +234,46 @@ function ExamPage() {
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label htmlFor="score">Score</Label>
-                <Input id="score" type="number" inputMode="numeric" min={0} max={100} value={form.score} onChange={(e) => setForm({ ...form, score: e.target.value })} />
+                <Input
+                  id="score"
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  max={100}
+                  value={form.score}
+                  onChange={(e) => setForm({ ...form, score: e.target.value })}
+                />
                 <p className="text-xs text-muted-foreground">Pass mark {PASS_MARK}</p>
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="target">Target hours</Label>
-                <Input id="target" type="number" inputMode="numeric" min={0} value={form.target_hours} onChange={(e) => setForm({ ...form, target_hours: e.target.value })} />
+                <Input
+                  id="target"
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  value={form.target_hours}
+                  onChange={(e) => setForm({ ...form, target_hours: e.target.value })}
+                />
               </div>
             </div>
           </>
         )}
         <div className="space-y-1.5">
           <Label htmlFor="notes">Notes</Label>
-          <Textarea id="notes" rows={4} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
+          <Textarea
+            id="notes"
+            rows={4}
+            value={form.notes}
+            onChange={(e) => setForm({ ...form, notes: e.target.value })}
+          />
         </div>
         <Button type="submit" disabled={save.isPending}>
           Save
         </Button>
       </form>
+
+      {isLinkedCode(exam.code) && <LinkedProgress codes={[exam.code]} />}
 
       {exam.has_session && (
         <section className="space-y-5">
@@ -207,13 +281,17 @@ function ExamPage() {
           <div>
             <div className="mb-1.5 flex justify-between text-sm">
               <span>{hours.toFixed(1)} hours logged</span>
-              <span className="text-muted-foreground">{target ? `Target ${target}` : "No target set"}</span>
+              <span className="text-muted-foreground">
+                {target ? `Target ${target}` : "No target set"}
+              </span>
             </div>
             <Progress value={target ? Math.min(100, (hours / target) * 100) : 0} className="h-2" />
           </div>
           <SessionForm examId={id} />
           <ul className="divide-y rounded-lg border bg-card">
-            {sessions.length === 0 && <li className="px-4 py-3 text-muted-foreground">No sessions yet.</li>}
+            {sessions.length === 0 && (
+              <li className="px-4 py-3 text-muted-foreground">No sessions yet.</li>
+            )}
             {sessions.map((s) => (
               <SessionRow key={s.id} s={s} examId={id} />
             ))}
@@ -224,9 +302,23 @@ function ExamPage() {
   );
 }
 
-type Session = { id: string; studied_on: string; minutes: number; topic: string | null; note: string | null };
+type Session = {
+  id: string;
+  studied_on: string;
+  minutes: number;
+  topic: string | null;
+  note: string | null;
+};
 
-function SessionForm({ examId, initial, onDone }: { examId: string; initial?: Session; onDone?: () => void }) {
+function SessionForm({
+  examId,
+  initial,
+  onDone,
+}: {
+  examId: string;
+  initial?: Session;
+  onDone?: () => void;
+}) {
   const qc = useQueryClient();
   const fid = useId();
   const today = ukTodayISO();
@@ -238,7 +330,12 @@ function SessionForm({ examId, initial, onDone }: { examId: string; initial?: Se
   });
   const m = useMutation({
     mutationFn: async () => {
-      const row = { studied_on: f.studied_on, minutes: Number(f.minutes), topic: f.topic || null, note: f.note || null };
+      const row = {
+        studied_on: f.studied_on,
+        minutes: Number(f.minutes),
+        topic: f.topic || null,
+        note: f.note || null,
+      };
       const { error } = initial
         ? await supabase.from("study_sessions").update(row).eq("id", initial.id)
         : await supabase.from("study_sessions").insert({ ...row, exam_id: examId });
@@ -262,20 +359,42 @@ function SessionForm({ examId, initial, onDone }: { examId: string; initial?: Se
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
           <Label htmlFor={`${fid}-date`}>Date</Label>
-          <Input id={`${fid}-date`} type="date" required value={f.studied_on} onChange={(e) => setF({ ...f, studied_on: e.target.value })} />
+          <Input
+            id={`${fid}-date`}
+            type="date"
+            required
+            value={f.studied_on}
+            onChange={(e) => setF({ ...f, studied_on: e.target.value })}
+          />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor={`${fid}-minutes`}>Minutes</Label>
-          <Input id={`${fid}-minutes`} type="number" inputMode="numeric" min={1} required value={f.minutes} onChange={(e) => setF({ ...f, minutes: e.target.value })} />
+          <Input
+            id={`${fid}-minutes`}
+            type="number"
+            inputMode="numeric"
+            min={1}
+            required
+            value={f.minutes}
+            onChange={(e) => setF({ ...f, minutes: e.target.value })}
+          />
         </div>
       </div>
       <div className="space-y-1.5">
         <Label htmlFor={`${fid}-topic`}>Topic</Label>
-        <Input id={`${fid}-topic`} value={f.topic} onChange={(e) => setF({ ...f, topic: e.target.value })} />
+        <Input
+          id={`${fid}-topic`}
+          value={f.topic}
+          onChange={(e) => setF({ ...f, topic: e.target.value })}
+        />
       </div>
       <div className="space-y-1.5">
         <Label htmlFor={`${fid}-note`}>Note</Label>
-        <Input id={`${fid}-note`} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} />
+        <Input
+          id={`${fid}-note`}
+          value={f.note}
+          onChange={(e) => setF({ ...f, note: e.target.value })}
+        />
       </div>
       <div className="flex gap-2">
         <Button type="submit" disabled={m.isPending}>
@@ -308,7 +427,11 @@ function SessionRow({ s, examId }: { s: Session; examId: string }) {
         <SessionForm examId={examId} initial={s} onDone={() => setEditing(false)} />
       </li>
     );
-  const date = new Date(s.studied_on + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  const date = new Date(s.studied_on + "T00:00:00").toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
   return (
     <li className="flex items-start gap-3 px-4 py-3">
       <div className="min-w-0 flex-1">
