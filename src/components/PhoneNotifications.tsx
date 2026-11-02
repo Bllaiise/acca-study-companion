@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { registerOfflineShell } from "@/lib/offline-registration";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -33,8 +34,9 @@ export function PhoneNotifications() {
       if ((await Notification.requestPermission()) !== "granted")
         throw new Error("Notifications were not allowed. Change it in your phone settings.");
       const key = await phonePublicKey();
-      const reg = await navigator.serviceWorker.register("/push-sw.js", { scope: "/" });
-      await navigator.serviceWorker.ready;
+      // The published app's worker (sw.js) includes push; elsewhere the push-only worker is used.
+      (await registerOfflineShell()) ?? (await navigator.serviceWorker.register("/push-sw.js", { scope: "/" }));
+      const reg = await navigator.serviceWorker.ready;
       const padded = key.replace(/-/g, "+").replace(/_/g, "/");
       const bytes = Uint8Array.from(atob(padded + "=".repeat((4 - (padded.length % 4)) % 4)), (c) =>
         c.charCodeAt(0),

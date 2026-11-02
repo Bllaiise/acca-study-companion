@@ -14,6 +14,8 @@ import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { registerOfflineShell } from "@/lib/offline-registration";
+import { clearPersistedQueries, lastUser, rememberUser } from "@/lib/query-persist";
 
 function NotFoundComponent() {
   return (
@@ -126,7 +128,15 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((event) => {
+    void registerOfflineShell().catch(() => {});
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      // Saved data belongs to one user on this device: cleared on sign-out or when someone else signs in.
+      if (event === "SIGNED_OUT") clearPersistedQueries();
+      if (session) {
+        const last = lastUser();
+        if (last && last.id !== session.user.id) { clearPersistedQueries(); queryClient.clear(); }
+        rememberUser({ id: session.user.id, email: session.user.email ?? "" });
+      }
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       router.invalidate();
       if (event !== "SIGNED_OUT") queryClient.invalidateQueries();

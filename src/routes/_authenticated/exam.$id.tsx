@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { examQuery, sessionsQuery } from "@/lib/queries";
@@ -25,6 +25,7 @@ import { parseISODate } from "@/lib/acca";
 import { Progress } from "@/components/ui/progress";
 import { LinkedProgress } from "@/components/LinkedProgress";
 import { isLinkedCode } from "@/lib/linked-progress";
+import { isOfflineError, OFFLINE_TEXT } from "@/lib/query-persist";
 
 export const Route = createFileRoute("/_authenticated/exam/$id")({
   head: () => ({
@@ -57,6 +58,15 @@ function ExamPage() {
   const { data: exam } = useSuspenseQuery(examQuery(id));
   const { data: sessions } = useSuspenseQuery(sessionsQuery(id));
   const qc = useQueryClient();
+  // Home Screen shortcut "Log study" lands here with #log: go to the study log and focus Minutes.
+  useEffect(() => {
+    if (window.location.hash !== "#log") return;
+    const t = setTimeout(() => {
+      document.getElementById("log")?.scrollIntoView({ block: "start" });
+      document.querySelector<HTMLInputElement>('#log form input[type="number"]')?.focus({ preventScroll: true });
+    }, 50);
+    return () => clearTimeout(t);
+  }, [id]);
 
   const [form, setForm] = useState({
     status: exam.status,
@@ -90,7 +100,7 @@ function ExamPage() {
       qc.invalidateQueries({ queryKey: ["exam", id] });
       toast.success("Saved");
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(isOfflineError(e.message) ? OFFLINE_TEXT : e.message),
   });
 
   const totalMinutes = sessions.reduce((n, s) => n + s.minutes, 0);
@@ -276,7 +286,7 @@ function ExamPage() {
       {isLinkedCode(exam.code) && <LinkedProgress codes={[exam.code]} />}
 
       {exam.has_session && (
-        <section className="space-y-5">
+        <section id="log" className="scroll-mt-4 space-y-5">
           <h2 className="text-xl">Study log</h2>
           <div>
             <div className="mb-1.5 flex justify-between text-sm">
@@ -346,7 +356,7 @@ function SessionForm({
       if (!initial) setF({ studied_on: today, minutes: "", topic: "", note: "" });
       onDone?.();
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(isOfflineError(e.message) ? OFFLINE_TEXT : e.message),
   });
   return (
     <form
@@ -419,7 +429,7 @@ function SessionRow({ s, examId }: { s: Session; examId: string }) {
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["sessions", examId] }),
-    onError: (e: Error) => toast.error(e.message || "Could not delete session"),
+    onError: (e: Error) => toast.error(isOfflineError(e.message) ? OFFLINE_TEXT : e.message || "Could not delete session"),
   });
   if (editing)
     return (

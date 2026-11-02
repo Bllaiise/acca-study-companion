@@ -1,4 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { examsQuery } from "@/lib/queries";
 import {
@@ -28,6 +29,7 @@ export const Route = createFileRoute("/_authenticated/")({
     ],
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(examsQuery),
+  pendingComponent: () => <div className="space-y-4 pt-6" aria-busy="true">{[0, 1, 2, 3].map((i) => <div key={i} className="h-12 rounded-md bg-muted" />)}</div>,
   component: Dashboard,
   errorComponent: ({ error }) => (
     <p className="py-10 text-destructive">
@@ -42,6 +44,17 @@ function Dashboard() {
   const levels = progressByLevel(exams);
   const total = totalProgress(exams);
   const next = nextBooked(exams);
+  const navigate = useNavigate();
+  // Home Screen shortcuts: /?action=next opens the next booked exam; /?action=log opens its study log
+  // (or the first paper being studied when none is booked).
+  useEffect(() => {
+    const action = new URLSearchParams(window.location.search).get("action");
+    if (!action) return;
+    window.history.replaceState(window.history.state, "", window.location.pathname);
+    const studying = exams.find((e) => e.status === "studying" && e.has_session);
+    const target = action === "next" ? next?.exam : (next?.exam ?? studying);
+    if (target) void navigate({ to: "/exam/$id", params: { id: target.id }, ...(action === "log" ? { hash: "log" } : {}) });
+  }, [exams, next, navigate]);
 
   return (
     <div className="space-y-10 pt-6">
