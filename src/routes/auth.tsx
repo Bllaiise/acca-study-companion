@@ -33,6 +33,9 @@ function AuthPage() {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     setBusy(false);
     if (error) return setMsg(error.message);
+    // Back to the Claude consent page when sign-in started there; only that same-site path is accepted.
+    const next = new URLSearchParams(window.location.search).get("next") ?? "";
+    if (next.startsWith("/oauth/authorize?")) return window.location.assign(next);
     navigate({ to: "/" });
   }
 
@@ -47,7 +50,14 @@ function AuthPage() {
         <form onSubmit={submit} className="mt-6 space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            <Input
+              id="email"
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="password">Password</Label>
