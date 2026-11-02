@@ -15,6 +15,13 @@
       "when": 1792293012257,
       "tag": "0001_add_exam_date",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793602800000,
+      "tag": "0002_single_user_and_guards",
+      "breakpoints": true
     }
   ]
 }

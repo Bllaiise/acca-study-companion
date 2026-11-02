@@ -1,10 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { examQuery, sessionsQuery } from "@/lib/queries";
-import { PASS_MARK, SESSION_MONTHS, STATUS_LABELS, STATUS_ORDER } from "@/lib/acca";
+import { PASS_MARK, STATUS_LABELS, STATUS_ORDER, isOnDemand, monthsFor, ukTodayISO } from "@/lib/acca";
 import { StatusChip } from "@/components/StatusChip";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -84,6 +84,8 @@ function ExamPage() {
   const hours = totalMinutes / 60;
   const target = exam.target_hours ?? 0;
   const year = new Date().getFullYear();
+  const onDemand = isOnDemand(exam.code);
+  const years = Array.from({ length: year + 3 - 2018 + 1 }, (_, i) => 2018 + i);
 
   return (
     <div className="space-y-10 pt-4">
@@ -121,10 +123,10 @@ function ExamPage() {
           <>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="month">Session</Label>
+                <Label htmlFor="month">{onDemand ? "Month" : "Session"}</Label>
                 <select id="month" className={selectCls} value={form.session_month} onChange={(e) => setForm({ ...form, session_month: e.target.value })}>
                   <option value="">None</option>
-                  {SESSION_MONTHS.map((m) => (
+                  {monthsFor(exam.code).map((m) => (
                     <option key={m.value} value={m.value}>
                       {m.label}
                     </option>
@@ -135,7 +137,7 @@ function ExamPage() {
                 <Label htmlFor="year">Year</Label>
                 <select id="year" className={selectCls} value={form.session_year} onChange={(e) => setForm({ ...form, session_year: e.target.value })}>
                   <option value="">None</option>
-                  {Array.from({ length: 10 }, (_, i) => year - 4 + i).map((y) => (
+                  {years.map((y) => (
                     <option key={y} value={y}>
                       {y}
                     </option>
@@ -144,11 +146,11 @@ function ExamPage() {
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label>Exam date</Label>
+              <Label htmlFor="exam-date">Exam date</Label>
               <div className="flex items-center gap-2">
                 <Popover>
                   <PopoverTrigger asChild>
-                    <Button type="button" variant="outline" className="h-10 flex-1 justify-start font-normal">
+                    <Button id="exam-date" type="button" variant="outline" className="h-10 flex-1 justify-start font-normal">
                       <CalendarIcon />
                       {form.exam_date ? format(parseISODate(form.exam_date), "EEE d MMMM yyyy") : <span className="text-muted-foreground">Not set</span>}
                     </Button>
@@ -159,7 +161,13 @@ function ExamPage() {
                       weekStartsOn={1}
                       {...(form.exam_date ? { selected: parseISODate(form.exam_date) } : {})}
                       defaultMonth={form.exam_date ? parseISODate(form.exam_date) : form.session_month && form.session_year ? new Date(Number(form.session_year), Number(form.session_month) - 1, 1) : new Date()}
-                      onSelect={(d) => setForm({ ...form, exam_date: d ? format(d, "yyyy-MM-dd") : "" })}
+                      onSelect={(d) =>
+                        setForm({
+                          ...form,
+                          exam_date: d ? format(d, "yyyy-MM-dd") : "",
+                          ...(d && onDemand ? { session_month: String(d.getMonth() + 1), session_year: String(d.getFullYear()) } : {}),
+                        })
+                      }
                       className="p-3 pointer-events-auto"
                     />
                   </PopoverContent>
@@ -220,7 +228,8 @@ type Session = { id: string; studied_on: string; minutes: number; topic: string 
 
 function SessionForm({ examId, initial, onDone }: { examId: string; initial?: Session; onDone?: () => void }) {
   const qc = useQueryClient();
-  const today = new Date().toISOString().slice(0, 10);
+  const fid = useId();
+  const today = ukTodayISO();
   const [f, setF] = useState({
     studied_on: initial?.studied_on ?? today,
     minutes: initial?.minutes?.toString() ?? "",
@@ -252,21 +261,21 @@ function SessionForm({ examId, initial, onDone }: { examId: string; initial?: Se
     >
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
-          <Label>Date</Label>
-          <Input type="date" required value={f.studied_on} onChange={(e) => setF({ ...f, studied_on: e.target.value })} />
+          <Label htmlFor={`${fid}-date`}>Date</Label>
+          <Input id={`${fid}-date`} type="date" required value={f.studied_on} onChange={(e) => setF({ ...f, studied_on: e.target.value })} />
         </div>
         <div className="space-y-1.5">
-          <Label>Minutes</Label>
-          <Input type="number" inputMode="numeric" min={1} required value={f.minutes} onChange={(e) => setF({ ...f, minutes: e.target.value })} />
+          <Label htmlFor={`${fid}-minutes`}>Minutes</Label>
+          <Input id={`${fid}-minutes`} type="number" inputMode="numeric" min={1} required value={f.minutes} onChange={(e) => setF({ ...f, minutes: e.target.value })} />
         </div>
       </div>
       <div className="space-y-1.5">
-        <Label>Topic</Label>
-        <Input value={f.topic} onChange={(e) => setF({ ...f, topic: e.target.value })} />
+        <Label htmlFor={`${fid}-topic`}>Topic</Label>
+        <Input id={`${fid}-topic`} value={f.topic} onChange={(e) => setF({ ...f, topic: e.target.value })} />
       </div>
       <div className="space-y-1.5">
-        <Label>Note</Label>
-        <Input value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} />
+        <Label htmlFor={`${fid}-note`}>Note</Label>
+        <Input id={`${fid}-note`} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} />
       </div>
       <div className="flex gap-2">
         <Button type="submit" disabled={m.isPending}>
@@ -291,6 +300,7 @@ function SessionRow({ s, examId }: { s: Session; examId: string }) {
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["sessions", examId] }),
+    onError: (e: Error) => toast.error(e.message || "Could not delete session"),
   });
   if (editing)
     return (
@@ -303,7 +313,8 @@ function SessionRow({ s, examId }: { s: Session; examId: string }) {
     <li className="flex items-start gap-3 px-4 py-3">
       <div className="min-w-0 flex-1">
         <p>
-          {s.topic || "Study"} <span className="text-muted-foreground">, {s.minutes} min</span>
+          {s.topic || "Study"}
+          <span className="text-muted-foreground">, {s.minutes} min</span>
         </p>
         <p className="text-sm text-muted-foreground">
           {date}

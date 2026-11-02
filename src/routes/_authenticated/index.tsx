@@ -60,17 +60,29 @@ function Dashboard() {
                 {next.exam.name}
               </p>
               <p className="text-sm text-muted-foreground">
-                {next.exact ? format(next.date, "EEE d MMMM yyyy") : `${sessionLabel(next.exam)}, date not set`}
+                {next.exact
+                  ? format(next.date, "EEE d MMMM yyyy")
+                  : `${next.thisMonth ? "This month" : sessionLabel(next.exam)}, date not set`}
               </p>
             </div>
             <div className="text-right">
               <p className="font-display text-4xl text-primary">{next.days}</p>
-              <p className="text-sm text-muted-foreground">{next.days === 1 ? "day" : "days"}</p>
+              <p className="text-sm text-muted-foreground">
+                {next.days === 1 ? "day" : "days"}
+                {next.thisMonth ? " to month end" : ""}
+              </p>
             </div>
           </Link>
         ) : (
           <p className="mt-2">No exam booked.</p>
         )}
+      </section>
+
+      <section className="rounded-xl border px-4 py-3 text-sm">
+        <p className="font-medium">ACCA syllabus changes from 2027</p>
+        <p className="text-muted-foreground">
+          Current Applied Skills and Strategic Professional exams have last sittings in June 2027. Transition credits apply.
+        </p>
       </section>
 
       {LEVELS.map((l) => {
