@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AppIcon } from "@/components/AppIcon";
+import { ForgotPassword } from "@/components/ForgotPassword";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
@@ -75,6 +76,7 @@ function AuthPage() {
             Sign in
           </Button>
         </form>
+        <ForgotPassword email={email} onMsg={setMsg} />
       </div>
     </div>
   );
