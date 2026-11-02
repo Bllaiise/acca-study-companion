@@ -68,6 +68,192 @@ export type Database = {
         }
         Relationships: []
       }
+      exam_reminders: {
+        Row: {
+          exam_date: string
+          exam_id: string
+          sent_at: string
+          stage: number
+        }
+        Insert: {
+          exam_date: string
+          exam_id: string
+          sent_at?: string
+          stage: number
+        }
+        Update: {
+          exam_date?: string
+          exam_id?: string
+          sent_at?: string
+          stage?: number
+        }
+        Relationships: []
+      }
+      job_runs: {
+        Row: {
+          id: number
+          ok: boolean
+          problems: string[]
+          ran_at: string
+          summary: Json | null
+        }
+        Insert: {
+          id?: number
+          ok: boolean
+          problems?: string[]
+          ran_at?: string
+          summary?: Json | null
+        }
+        Update: {
+          id?: number
+          ok?: boolean
+          problems?: string[]
+          ran_at?: string
+          summary?: Json | null
+        }
+        Relationships: []
+      }
+      linked_progress: {
+        Row: {
+          data: Json
+          exam_code: string
+          fetched_at: string
+        }
+        Insert: {
+          data: Json
+          exam_code: string
+          fetched_at?: string
+        }
+        Update: {
+          data?: Json
+          exam_code?: string
+          fetched_at?: string
+        }
+        Relationships: []
+      }
+      oauth_clients: {
+        Row: {
+          client_id: string
+          client_name: string | null
+          created_at: string
+          last_used_at: string | null
+          redirect_uris: string[]
+        }
+        Insert: {
+          client_id: string
+          client_name?: string | null
+          created_at?: string
+          last_used_at?: string | null
+          redirect_uris: string[]
+        }
+        Update: {
+          client_id?: string
+          client_name?: string | null
+          created_at?: string
+          last_used_at?: string | null
+          redirect_uris?: string[]
+        }
+        Relationships: []
+      }
+      oauth_codes: {
+        Row: {
+          client_id: string
+          code_challenge: string
+          code_hash: string
+          expires_at: string
+          redirect_uri: string
+          scope: string | null
+          used_at: string | null
+          user_id: string
+        }
+        Insert: {
+          client_id: string
+          code_challenge: string
+          code_hash: string
+          expires_at: string
+          redirect_uri: string
+          scope?: string | null
+          used_at?: string | null
+          user_id: string
+        }
+        Update: {
+          client_id?: string
+          code_challenge?: string
+          code_hash?: string
+          expires_at?: string
+          redirect_uri?: string
+          scope?: string | null
+          used_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      oauth_tokens: {
+        Row: {
+          access_expires_at: string
+          access_hash: string
+          client_id: string
+          created_at: string
+          id: string
+          last_used_at: string | null
+          refresh_expires_at: string
+          refresh_hash: string
+          revoked_at: string | null
+          scope: string | null
+          user_id: string
+        }
+        Insert: {
+          access_expires_at: string
+          access_hash: string
+          client_id: string
+          created_at?: string
+          id?: string
+          last_used_at?: string | null
+          refresh_expires_at: string
+          refresh_hash: string
+          revoked_at?: string | null
+          scope?: string | null
+          user_id: string
+        }
+        Update: {
+          access_expires_at?: string
+          access_hash?: string
+          client_id?: string
+          created_at?: string
+          id?: string
+          last_used_at?: string | null
+          refresh_expires_at?: string
+          refresh_hash?: string
+          revoked_at?: string | null
+          scope?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      push_subscriptions: {
+        Row: {
+          created_at: string
+          endpoint: string
+          id: string
+          keys: Json
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          endpoint: string
+          id?: string
+          keys: Json
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          endpoint?: string
+          id?: string
+          keys?: Json
+          user_id?: string
+        }
+        Relationships: []
+      }
       study_sessions: {
         Row: {
           created_at: string
@@ -114,7 +300,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      check_cron_secret: { Args: { _secret: string }; Returns: boolean }
+      is_owner: { Args: never; Returns: boolean }
+      mcp_log_study_session: {
+        Args: { _exam_code: string; _minutes: number; _note: string | null; _studied_on: string; _token_id: string; _topic: string | null }
+        Returns: string
+      }
+      my_connections: {
+        Args: never
+        Returns: { client_name: string | null; created_at: string; id: string; last_used_at: string | null; redirect_host: string | null }[]
+      }
+      oauth_cleanup: { Args: never; Returns: undefined }
+      revoke_connection: { Args: { _id: string }; Returns: undefined }
+      vapid_seed: { Args: never; Returns: string }
     }
     Enums: {
       [_ in never]: never
