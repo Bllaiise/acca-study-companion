@@ -78,7 +78,7 @@ export async function fetchLinked(
       try {
         const res = await fetchImpl(url, {
           headers: { accept: "application/json" },
-          redirect: "error",
+          redirect: "manual", // Workers do not support "error"; a redirect then fails the ok check below
           signal: AbortSignal.timeout(timeoutMs),
         });
         if (!res.ok) {

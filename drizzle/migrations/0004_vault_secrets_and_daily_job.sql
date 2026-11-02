@@ -1,6 +1,5 @@
--- 0004 (2 Nov 2026): NOT YET APPLIED. Creating vault secrets was blocked by a permission check during the automated
--- build; Blaise to approve and run this. It creates the daily job secret and the push key seed (values stay in the
--- vault), enables pg_cron and pg_net, and schedules the daily job at 08:00 UTC.
+-- 0004 (2 Nov 2026): applied live with Blaise's approval. Creates the daily job secret and the push key seed (values stay in the vault),
+-- enables pg_cron and pg_net, and schedules the daily job at 08:00 UTC.
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM vault.secrets WHERE name = 'acca_cron') THEN
     PERFORM vault.create_secret(encode(extensions.gen_random_bytes(32), 'hex'), 'acca_cron', 'Daily job');
