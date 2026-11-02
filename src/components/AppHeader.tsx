@@ -1,4 +1,5 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { ArrowLeft } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -6,6 +7,7 @@ import { AppIcon } from "@/components/AppIcon";
 
 export function AppHeader() {
   const navigate = useNavigate();
+  const path = useRouterState({ select: (r) => r.location.pathname });
   const qc = useQueryClient();
   const [dark, setDark] = useState(false);
   useEffect(() => setDark(document.documentElement.classList.contains("dark")), []);
@@ -26,9 +28,14 @@ export function AppHeader() {
     navigate({ to: "/auth", replace: true });
   }
   return (
-    <header className="border-b">
+    <header className="border-b" style={{ paddingTop: "env(safe-area-inset-top)" }}>
       <div className="mx-auto flex max-w-2xl items-center justify-between px-5 py-3">
-        <Link to="/" className="flex items-center gap-2.5 font-semibold text-foreground">
+        {path !== "/" && (
+          <button type="button" onClick={() => (history.length > 1 ? history.back() : navigate({ to: "/" }))} className="-ml-3 mr-1 flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground" aria-label="Back">
+            <ArrowLeft className="h-5 w-5" />
+          </button>
+        )}
+        <Link to="/" className="mr-auto flex items-center gap-2.5 font-semibold text-foreground">
           <AppIcon />
           ACCA Companion
         </Link>
