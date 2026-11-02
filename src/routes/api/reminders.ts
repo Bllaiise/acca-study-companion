@@ -94,6 +94,26 @@ export const Route = createFileRoute("/api/reminders")({
 
           const { error: cleanErr } = await supabaseAdmin.rpc("oauth_cleanup");
           if (cleanErr) fail("Connector clean-up", cleanErr);
+
+          // Blaise's Today page in Household Money: a short signed summary of his own exams and study.
+          try {
+            const { HUB_OWNER } = await import("@/lib/hub");
+            const { sendHubSummary } = await import("@/lib/hub.server");
+            const { accaHubItems, weekStartISO } = await import("@/lib/acca-hub");
+            const { APP_URL } = await import("@/lib/oauth");
+            const { data: users, error: uErr } = await supabaseAdmin.auth.admin.listUsers({ perPage: 50 });
+            if (uErr) throw new Error(uErr.message);
+            const owner = users.users.find((u) => (u.email ?? "").toLowerCase() === HUB_OWNER);
+            if (!owner) throw new Error("Owner not found");
+            const [{ data: ex, error: e1 }, { data: ss, error: e2 }] = await Promise.all([
+              supabaseAdmin.from("exams").select("code,level,status,exam_date,session_month,session_year").eq("user_id", owner.id),
+              supabaseAdmin.from("study_sessions").select("studied_on,minutes").eq("user_id", owner.id).gte("studied_on", weekStartISO(today)),
+            ]);
+            if (e1 || e2) throw new Error((e1 ?? e2)!.message);
+            summary["hub"] = (await sendHubSummary(supabaseAdmin, "acca", accaHubItems(ex ?? [], ss ?? [], today, APP_URL))).status;
+          } catch (e) {
+            fail("Hub summary", e);
+          }
         } catch (e) {
           fail("Daily job crashed", e);
         }
