@@ -14,6 +14,63 @@ export type Database = {
   }
   public: {
     Tables: {
+      error_log: {
+        Row: {
+          agent: string
+          app_version: string
+          first_seen: string
+          hash: string
+          id: number
+          is_test: boolean
+          last_pushed_at: string | null
+          last_seen: string
+          message: string
+          occurrences: number
+          route: string
+          source: string
+          stack: string
+          user_id: string | null
+        }
+        Insert: {
+          agent?: string
+          app_version?: string
+          first_seen?: string
+          hash: string
+          id?: number
+          is_test?: boolean
+          last_pushed_at?: string | null
+          last_seen?: string
+          message: string
+          occurrences?: number
+          route?: string
+          source: string
+          stack?: string
+          user_id?: string | null
+        }
+        Update: {
+          agent?: string
+          app_version?: string
+          first_seen?: string
+          hash?: string
+          id?: number
+          is_test?: boolean
+          last_pushed_at?: string | null
+          last_seen?: string
+          message?: string
+          occurrences?: number
+          route?: string
+          source?: string
+          stack?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      error_push_days: {
+        Row: { day: string; sent: number }
+        Insert: { day: string; sent?: number }
+        Update: { day?: string; sent?: number }
+        Relationships: []
+      }
       exams: {
         Row: {
           code: string
@@ -300,6 +357,30 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      error_log_claim_push: {
+        Args: { _id: number; _max_per_day?: number; _seen?: string }
+        Returns: boolean
+      }
+      error_log_reader: { Args: never; Returns: boolean }
+      error_log_record: {
+        Args: {
+          _agent: string
+          _app_version: string
+          _hash: string
+          _is_test?: boolean
+          _message: string
+          _route: string
+          _source: string
+          _stack: string
+          _user_id?: string
+        }
+        Returns: {
+          id: number
+          last_pushed_at: string | null
+          occurrences: number
+          pushes_today: number
+        }[]
+      }
       hub_signing_key: { Args: never; Returns: string }
       hub_store_signing_key: { Args: { _jwk: string }; Returns: string }
       check_cron_secret: { Args: { _secret: string }; Returns: boolean }

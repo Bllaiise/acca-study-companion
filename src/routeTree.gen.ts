@@ -15,6 +15,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as DotwellKnownOauthAuthorizationServerRouteImport } from './routes/[.]well-known/oauth-authorization-server'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as ApiClientErrorRouteImport } from './routes/api/client-error'
 import { Route as ApiHubKeyRouteImport } from './routes/api/hub-key'
 import { Route as ApiMcpRouteImport } from './routes/api/mcp'
 import { Route as ApiRemindersRouteImport } from './routes/api/reminders'
@@ -54,6 +55,11 @@ const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const ApiClientErrorRoute = ApiClientErrorRouteImport.update({
+  id: '/api/client-error',
+  path: '/api/client-error',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiHubKeyRoute = ApiHubKeyRouteImport.update({
   id: '/api/hub-key',
@@ -109,6 +115,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/api/client-error': typeof ApiClientErrorRoute
   '/api/hub-key': typeof ApiHubKeyRoute
   '/api/mcp': typeof ApiMcpRoute
   '/api/reminders': typeof ApiRemindersRoute
@@ -124,6 +131,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/api/client-error': typeof ApiClientErrorRoute
   '/api/hub-key': typeof ApiHubKeyRoute
   '/api/mcp': typeof ApiMcpRoute
   '/api/reminders': typeof ApiRemindersRoute
@@ -142,6 +150,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/api/client-error': typeof ApiClientErrorRoute
   '/api/hub-key': typeof ApiHubKeyRoute
   '/api/mcp': typeof ApiMcpRoute
   '/api/reminders': typeof ApiRemindersRoute
@@ -161,6 +170,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/.well-known/oauth-authorization-server'
     | '/settings'
+    | '/api/client-error'
     | '/api/hub-key'
     | '/api/mcp'
     | '/api/reminders'
@@ -176,6 +186,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/.well-known/oauth-authorization-server'
     | '/settings'
+    | '/api/client-error'
     | '/api/hub-key'
     | '/api/mcp'
     | '/api/reminders'
@@ -193,6 +204,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/.well-known/oauth-authorization-server'
     | '/_authenticated/settings'
+    | '/api/client-error'
     | '/api/hub-key'
     | '/api/mcp'
     | '/api/reminders'
@@ -210,6 +222,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   DotwellKnownOauthAuthorizationServerRoute: typeof DotwellKnownOauthAuthorizationServerRoute
+  ApiClientErrorRoute: typeof ApiClientErrorRoute
   ApiHubKeyRoute: typeof ApiHubKeyRoute
   ApiMcpRoute: typeof ApiMcpRoute
   ApiRemindersRoute: typeof ApiRemindersRoute
@@ -263,6 +276,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/settings'
       preLoaderRoute: typeof AuthenticatedSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/client-error': {
+      id: '/api/client-error'
+      path: '/api/client-error'
+      fullPath: '/api/client-error'
+      preLoaderRoute: typeof ApiClientErrorRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/hub-key': {
       id: '/api/hub-key'
@@ -351,6 +371,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   DotwellKnownOauthAuthorizationServerRoute:
     DotwellKnownOauthAuthorizationServerRoute,
+  ApiClientErrorRoute: ApiClientErrorRoute,
   ApiHubKeyRoute: ApiHubKeyRoute,
   ApiMcpRoute: ApiMcpRoute,
   ApiRemindersRoute: ApiRemindersRoute,

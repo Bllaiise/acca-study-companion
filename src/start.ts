@@ -1,4 +1,5 @@
 import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
+import { isNotFound, isRedirect } from "@tanstack/react-router";
 
 import { renderErrorPage } from "./lib/error-page";
 import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
@@ -25,7 +26,24 @@ const csrfMiddleware = createCsrfMiddleware({
   filter: (ctx) => ctx.handlerType === "serverFn",
 });
 
+// Unexpected server function errors go to error_log (Settings, Recent errors). Logged only, never pushed.
+const logServerFnErrors = createMiddleware({ type: "function" }).server(async ({ next, serverFnMeta }) => {
+  try {
+    return await next();
+  } catch (error) {
+    if (!isRedirect(error) && !isNotFound(error) && !(error instanceof Response)) {
+      try {
+        const { logServerError } = await import("./lib/error-log.server");
+        await logServerError(error, serverFnMeta?.name ?? "unknown");
+      } catch {
+        /* logging must never change the result */
+      }
+    }
+    throw error;
+  }
+});
+
 export const startInstance = createStart(() => ({
-  functionMiddleware: [attachSupabaseAuth],
+  functionMiddleware: [attachSupabaseAuth, logServerFnErrors],
   requestMiddleware: [errorMiddleware, csrfMiddleware],
 }));
