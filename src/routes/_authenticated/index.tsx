@@ -9,9 +9,9 @@ import { StatusChip } from "@/components/StatusChip";
 export const Route = createFileRoute("/_authenticated/")({
   head: () => ({
     meta: [
-      { title: "ACCA tracker" },
+      { title: "ACCA Companion" },
       { name: "description", content: "Where you are in the ACCA qualification, at a glance." },
-      { property: "og:title", content: "ACCA tracker" },
+      { property: "og:title", content: "ACCA Companion" },
       { property: "og:description", content: "Where you are in the ACCA qualification, at a glance." },
     ],
   }),
@@ -31,7 +31,7 @@ function Dashboard() {
     <div className="space-y-10 pt-6">
       <section>
         <p className="text-sm text-muted-foreground">Papers passed or exempt</p>
-        <p className="mt-1 font-display text-5xl">
+        <p className="mt-1 text-5xl font-semibold tracking-tight">
           {total}
           <span className="text-2xl text-muted-foreground"> of {TOTAL_REQUIRED}</span>
         </p>
@@ -50,12 +50,12 @@ function Dashboard() {
         </div>
       </section>
 
-      <section className="rounded-xl border bg-card p-5">
+      <section className="rounded-lg border bg-card p-5">
         <p className="text-sm text-muted-foreground">Next exam</p>
         {next ? (
           <Link to="/exam/$id" params={{ id: next.exam.id }} className="mt-2 flex items-end justify-between gap-4">
             <div>
-              <p className="font-display text-2xl">{next.exam.code}</p>
+              <p className="text-2xl font-semibold">{next.exam.code}</p>
               <p className="text-sm text-muted-foreground">
                 {next.exam.name}
               </p>
@@ -66,7 +66,7 @@ function Dashboard() {
               </p>
             </div>
             <div className="text-right">
-              <p className="font-display text-4xl text-primary">{next.days}</p>
+              <p className="text-4xl font-semibold text-primary">{next.days}</p>
               <p className="text-sm text-muted-foreground">
                 {next.days === 1 ? "day" : "days"}
                 {next.thisMonth ? " to month end" : ""}
@@ -78,7 +78,7 @@ function Dashboard() {
         )}
       </section>
 
-      <section className="rounded-xl border px-4 py-3 text-sm">
+      <section className="rounded-lg border px-4 py-3 text-sm">
         <p className="font-medium">ACCA syllabus changes from 2027</p>
         <p className="text-muted-foreground">
           Current Applied Skills and Strategic Professional exams have last sittings in June 2027. Transition credits apply.
@@ -91,7 +91,7 @@ function Dashboard() {
         return (
           <section key={l.key}>
             <h2 className="mb-2 text-lg">{l.label}</h2>
-            <ul className="divide-y rounded-xl border bg-card">
+            <ul className="divide-y rounded-lg border bg-card">
               {rows.map((e) => (
                 <li key={e.id}>
                   <Link to="/exam/$id" params={{ id: e.id }} className="flex items-center gap-3 px-4 py-3 hover:bg-muted/50">

@@ -5,8 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Newsreader", Georgia, serif;
+  --font-sans: ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-sans);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -45,68 +45,68 @@
 
 :root {
   --radius: 0.75rem;
-  --background: oklch(0.975 0.004 95);
-  --foreground: oklch(0.24 0.012 220);
-  --card: oklch(0.995 0.002 95);
-  --card-foreground: oklch(0.24 0.012 220);
-  --popover: oklch(0.995 0.002 95);
-  --popover-foreground: oklch(0.24 0.012 220);
-  --primary: oklch(0.45 0.07 195);
-  --primary-foreground: oklch(0.98 0.005 195);
-  --secondary: oklch(0.94 0.008 195);
-  --secondary-foreground: oklch(0.3 0.04 195);
-  --muted: oklch(0.94 0.005 95);
-  --muted-foreground: oklch(0.5 0.012 220);
-  --accent: oklch(0.93 0.02 195);
-  --accent-foreground: oklch(0.3 0.05 195);
-  --destructive: oklch(0.55 0.17 27);
-  --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.9 0.006 95);
-  --input: oklch(0.88 0.006 95);
-  --ring: oklch(0.45 0.07 195);
-  --chip-grey: oklch(0.93 0.004 95);
-  --chip-grey-fg: oklch(0.42 0.01 220);
-  --chip-blue: oklch(0.93 0.035 245);
-  --chip-blue-fg: oklch(0.4 0.11 250);
-  --chip-amber: oklch(0.94 0.06 85);
-  --chip-amber-fg: oklch(0.45 0.1 65);
-  --chip-green: oklch(0.93 0.05 155);
-  --chip-green-fg: oklch(0.4 0.1 155);
-  --chip-red: oklch(0.93 0.04 25);
-  --chip-red-fg: oklch(0.48 0.15 27);
+  --background: #ffffff;
+  --foreground: #111827;
+  --card: #ffffff;
+  --card-foreground: #111827;
+  --popover: #ffffff;
+  --popover-foreground: #111827;
+  --primary: #b45309;
+  --primary-foreground: #ffffff;
+  --secondary: #f3f4f6;
+  --secondary-foreground: #111827;
+  --muted: #f3f4f6;
+  --muted-foreground: #6b7280;
+  --accent: #fef3e2;
+  --accent-foreground: #7c3a06;
+  --destructive: #b91c1c;
+  --destructive-foreground: #ffffff;
+  --border: #e5e7eb;
+  --input: #d1d5db;
+  --ring: #b45309;
+  --chip-grey: #f3f4f6;
+  --chip-grey-fg: #4b5563;
+  --chip-blue: #e0ecfd;
+  --chip-blue-fg: #1d4ed8;
+  --chip-amber: #fef3e2;
+  --chip-amber-fg: #92400e;
+  --chip-green: #dcf3e5;
+  --chip-green-fg: #166534;
+  --chip-red: #fde8e8;
+  --chip-red-fg: #b91c1c;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: oklch(0.19 0.01 220);
-    --foreground: oklch(0.92 0.006 95);
-    --card: oklch(0.23 0.012 220);
-    --card-foreground: oklch(0.92 0.006 95);
-    --popover: oklch(0.23 0.012 220);
-    --popover-foreground: oklch(0.92 0.006 95);
-    --primary: oklch(0.68 0.08 190);
-    --primary-foreground: oklch(0.18 0.02 200);
-    --secondary: oklch(0.28 0.02 200);
-    --secondary-foreground: oklch(0.9 0.02 190);
-    --muted: oklch(0.27 0.01 220);
-    --muted-foreground: oklch(0.68 0.01 220);
-    --accent: oklch(0.3 0.03 195);
-    --accent-foreground: oklch(0.9 0.03 190);
-    --destructive: oklch(0.65 0.16 25);
-    --border: oklch(1 0 0 / 9%);
-    --input: oklch(1 0 0 / 14%);
-    --ring: oklch(0.68 0.08 190);
-    --chip-grey: oklch(0.3 0.006 220);
-    --chip-grey-fg: oklch(0.8 0.006 220);
-    --chip-blue: oklch(0.3 0.06 250);
-    --chip-blue-fg: oklch(0.85 0.07 250);
-    --chip-amber: oklch(0.32 0.06 75);
-    --chip-amber-fg: oklch(0.88 0.1 85);
-    --chip-green: oklch(0.3 0.06 155);
-    --chip-green-fg: oklch(0.86 0.09 155);
-    --chip-red: oklch(0.3 0.07 25);
-    --chip-red-fg: oklch(0.85 0.09 25);
-  }
+/* Dark is opt-in only: the .dark class is set from the header toggle, never from the OS setting. */
+.dark {
+  --background: #111318;
+  --foreground: #e5e7eb;
+  --card: #181b21;
+  --card-foreground: #e5e7eb;
+  --popover: #181b21;
+  --popover-foreground: #e5e7eb;
+  --primary: #f59e0b;
+  --primary-foreground: #111827;
+  --secondary: #23272f;
+  --secondary-foreground: #e5e7eb;
+  --muted: #23272f;
+  --muted-foreground: #9ca3af;
+  --accent: #2a2216;
+  --accent-foreground: #fcd9a5;
+  --destructive: #f87171;
+  --destructive-foreground: #111827;
+  --border: rgb(255 255 255 / 10%);
+  --input: rgb(255 255 255 / 16%);
+  --ring: #f59e0b;
+  --chip-grey: #2a2e36;
+  --chip-grey-fg: #d1d5db;
+  --chip-blue: #1e2a44;
+  --chip-blue-fg: #bfd3fb;
+  --chip-amber: #3a2a12;
+  --chip-amber-fg: #fcd9a5;
+  --chip-green: #173123;
+  --chip-green-fg: #b7e4c7;
+  --chip-red: #3b1c1c;
+  --chip-red-fg: #fecaca;
 }
 
 @layer base {
@@ -121,13 +121,13 @@
     color: var(--color-foreground);
     font-family: var(--font-sans);
     line-height: 1.6;
+    font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
   }
   h1,
   h2,
   h3 {
-    font-family: var(--font-display);
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: -0.01em;
   }
 }

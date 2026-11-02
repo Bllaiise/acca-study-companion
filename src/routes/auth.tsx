@@ -4,15 +4,16 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { AppIcon } from "@/components/AppIcon";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Sign in | ACCA tracker" },
-      { name: "description", content: "Sign in to your personal ACCA study tracker." },
-      { property: "og:title", content: "Sign in | ACCA tracker" },
-      { property: "og:description", content: "Sign in to your personal ACCA study tracker." },
+      { title: "Sign in | ACCA Companion" },
+      { name: "description", content: "Sign in to your ACCA study companion." },
+      { property: "og:title", content: "Sign in | ACCA Companion" },
+      { property: "og:description", content: "Sign in to your ACCA study companion." },
     ],
   }),
   component: AuthPage,
@@ -36,11 +37,14 @@ function AuthPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-5">
-      <div className="w-full max-w-sm">
-        <h1 className="text-3xl">ACCA tracker</h1>
-        <p className="mt-1 text-muted-foreground">Sign in to continue.</p>
-        <form onSubmit={submit} className="mt-8 space-y-4">
+    <div className="flex min-h-screen flex-col justify-center px-4 py-10">
+      <div className="mx-auto w-full max-w-sm">
+        <div className="flex items-center gap-2.5">
+          <AppIcon className="size-9" />
+          <span className="font-semibold">ACCA Companion</span>
+        </div>
+        <h1 className="mt-8 text-2xl">Sign in</h1>
+        <form onSubmit={submit} className="mt-6 space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="email">Email</Label>
             <Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -57,7 +61,7 @@ function AuthPage() {
             />
           </div>
           {msg && <p className="text-sm text-muted-foreground">{msg}</p>}
-          <Button type="submit" className="w-full" disabled={busy}>
+          <Button type="submit" className="h-10 w-full" disabled={busy}>
             Sign in
           </Button>
         </form>

@@ -20,9 +20,9 @@ import { Progress } from "@/components/ui/progress";
 export const Route = createFileRoute("/_authenticated/exam/$id")({
   head: () => ({
     meta: [
-      { title: "Exam | ACCA tracker" },
+      { title: "Exam | ACCA Companion" },
       { name: "description", content: "Plan and log study for one ACCA exam." },
-      { property: "og:title", content: "Exam | ACCA tracker" },
+      { property: "og:title", content: "Exam | ACCA Companion" },
       { property: "og:description", content: "Plan and log study for one ACCA exam." },
     ],
   }),
@@ -212,7 +212,7 @@ function ExamPage() {
             <Progress value={target ? Math.min(100, (hours / target) * 100) : 0} className="h-2" />
           </div>
           <SessionForm examId={id} />
-          <ul className="divide-y rounded-xl border bg-card">
+          <ul className="divide-y rounded-lg border bg-card">
             {sessions.length === 0 && <li className="px-4 py-3 text-muted-foreground">No sessions yet.</li>}
             {sessions.map((s) => (
               <SessionRow key={s.id} s={s} examId={id} />
@@ -253,7 +253,7 @@ function SessionForm({ examId, initial, onDone }: { examId: string; initial?: Se
   });
   return (
     <form
-      className="space-y-3 rounded-xl border bg-card p-4"
+      className="space-y-3 rounded-lg border bg-card p-4"
       onSubmit={(e) => {
         e.preventDefault();
         m.mutate();
