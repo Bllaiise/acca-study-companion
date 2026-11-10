@@ -11,6 +11,9 @@ export const LINKED_SOURCES: Sources = {
   AA: "https://aa-study-bsb.lovable.app/api/progress/29dc7107d8f468fdd8e4481c8308a072",
 };
 
+/** The links are Blaise's own progress, so tracked time goes only to his exams. */
+export const LINKED_OWNER = "f95b4b90-8cbb-4c2f-a400-6ec3583653b8";
+
 /** Fetch both apps and upsert what came back. Returns the problems, if any. */
 export async function refreshLinkedProgress(
   admin: Admin,
@@ -36,7 +39,8 @@ export async function refreshLinkedProgress(
       const { data: exams } = await admin
         .from("exams")
         .select("id, user_id, code")
-        .eq("code", r.exam_code);
+        .eq("code", r.exam_code)
+        .eq("user_id", LINKED_OWNER);
       for (const exam of exams ?? []) {
         const del = await admin
           .from("study_sessions")
