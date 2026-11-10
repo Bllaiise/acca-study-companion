@@ -50,3 +50,31 @@ describe("exam reminders", () => {
     expect(reminderText(w!).title).toBe("TX exam in 7 days");
   });
 });
+
+describe("results day", () => {
+  const r = (status: string, results_date: string | null) => ({
+    ...ex("r", null, status),
+    results_date,
+  });
+  it("reminds on results day for a sat or booked paper, catching up 2 days", () => {
+    expect(
+      remindersDue([r("sat", "2026-11-10")], new Set(), "2026-11-10").map((d) => [
+        d.stage,
+        d.examDate,
+      ]),
+    ).toEqual([[0, "2026-11-10"]]);
+    expect(remindersDue([r("booked", "2026-11-10")], new Set(), "2026-11-12")).toHaveLength(1);
+    expect(remindersDue([r("sat", "2026-11-10")], new Set(), "2026-11-13")).toHaveLength(0);
+    expect(remindersDue([r("sat", "2026-11-10")], new Set(), "2026-11-09")).toHaveLength(0);
+  });
+  it("not for passed papers, nor twice", () => {
+    expect(remindersDue([r("passed", "2026-11-10")], new Set(), "2026-11-10")).toHaveLength(0);
+    expect(
+      remindersDue([r("sat", "2026-11-10")], new Set(["r:2026-11-10:0"]), "2026-11-10"),
+    ).toHaveLength(0);
+  });
+  it("says results are out", () => {
+    const [d] = remindersDue([r("sat", "2026-11-10")], new Set(), "2026-11-10");
+    expect(reminderText(d!).title).toBe("R results day");
+  });
+});

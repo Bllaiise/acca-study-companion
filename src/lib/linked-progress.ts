@@ -13,6 +13,8 @@ export interface LinkedProgress {
   cards: { total: number; reviewed30d: number };
   questions: { attempted: number; avgScore: number | null };
   minutesLast7d: number | null;
+  /** Study time the app tracked itself, per day (recent days only). Absent from older versions. */
+  days?: { day: string; minutes: number }[];
   updatedAt: string | null;
 }
 
@@ -54,8 +56,41 @@ export function parseLinkedProgress(raw: unknown): LinkedProgress | null {
     cards: { total: parts.caT!, reviewed30d: parts.caR! },
     questions: { attempted: parts.qA!, avgScore: avg },
     minutesLast7d: mins,
+    ...(Array.isArray(o["days"]) ? { days: parseDays(o["days"]) } : {}),
     updatedAt: updated,
   };
+}
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+function parseDays(v: unknown[]): { day: string; minutes: number }[] {
+  const out = new Map<string, number>();
+  for (const d of v) {
+    const r = obj(d);
+    const day = typeof r?.["day"] === "string" ? r["day"] : "";
+    const m = int(r?.["minutes"]);
+    if (DAY.test(day) && m != null && m > 0 && m <= 1440) out.set(day, m);
+  }
+  return [...out]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([day, minutes]) => ({ day, minutes }));
+}
+
+/** Sessions to store for a paper from its app's tracked days. They replace earlier tracked sessions on or after `from`. */
+export function trackedSessions(
+  days: { day: string; minutes: number }[],
+  exam: { id: string; user_id: string; code: string },
+  from: string,
+) {
+  return days
+    .filter((d) => d.day >= from && d.minutes > 0)
+    .map((d) => ({
+      exam_id: exam.id,
+      user_id: exam.user_id,
+      studied_on: d.day,
+      minutes: d.minutes,
+      topic: `Tracked in ${exam.code} app`,
+      source: "tracked" as const,
+    }));
 }
 
 export type Sources = Partial<Record<LinkedCode, string>>;

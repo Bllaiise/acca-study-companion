@@ -99,3 +99,45 @@ describe("linked progress", () => {
     ]).toEqual([true, true, false, false]);
   });
 });
+
+import { trackedSessions } from "@/lib/linked-progress";
+describe("tracked study days", () => {
+  it("parses days, drops bad ones and merges duplicates", () => {
+    const p = parseLinkedProgress({
+      ...sample,
+      days: [
+        { day: "2026-11-08", minutes: 30 },
+        { day: "2026-11-09", minutes: 0 },
+        { day: "bad", minutes: 10 },
+        { day: "2026-11-07", minutes: 45 },
+        { day: "2026-11-08", minutes: 35 },
+        { day: "2026-11-06", minutes: 5000 },
+      ],
+    })!;
+    expect(p.days).toEqual([
+      { day: "2026-11-07", minutes: 45 },
+      { day: "2026-11-08", minutes: 35 },
+    ]);
+    expect(parseLinkedProgress(sample)!.days).toBeUndefined();
+  });
+  it("turns days into tracked sessions from the window start", () => {
+    const rows = trackedSessions(
+      [
+        { day: "2026-09-01", minutes: 20 },
+        { day: "2026-11-07", minutes: 45 },
+      ],
+      { id: "e1", user_id: "u1", code: "ATX" },
+      "2026-09-11",
+    );
+    expect(rows).toEqual([
+      {
+        exam_id: "e1",
+        user_id: "u1",
+        studied_on: "2026-11-07",
+        minutes: 45,
+        topic: "Tracked in ATX app",
+        source: "tracked",
+      },
+    ]);
+  });
+});

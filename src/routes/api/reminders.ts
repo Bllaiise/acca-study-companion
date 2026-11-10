@@ -48,9 +48,8 @@ export const Route = createFileRoute("/api/reminders")({
               [
                 supabaseAdmin
                   .from("exams")
-                  .select("id,code,name,status,exam_date,user_id")
-                  .eq("status", "booked")
-                  .not("exam_date", "is", null),
+                  .select("id,code,name,status,exam_date,results_date,user_id")
+                  .in("status", ["booked", "sat"]),
                 supabaseAdmin.from("exam_reminders").select("exam_id,exam_date,stage"),
               ],
             );

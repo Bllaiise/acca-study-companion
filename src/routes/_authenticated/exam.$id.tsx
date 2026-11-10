@@ -63,7 +63,9 @@ function ExamPage() {
     if (window.location.hash !== "#log") return;
     const t = setTimeout(() => {
       document.getElementById("log")?.scrollIntoView({ block: "start" });
-      document.querySelector<HTMLInputElement>('#log form input[type="number"]')?.focus({ preventScroll: true });
+      document
+        .querySelector<HTMLInputElement>('#log form input[type="number"]')
+        ?.focus({ preventScroll: true });
     }, 50);
     return () => clearTimeout(t);
   }, [id]);
@@ -76,6 +78,7 @@ function ExamPage() {
     target_hours: exam.target_hours?.toString() ?? "",
     notes: exam.notes ?? "",
     exam_date: exam.exam_date ?? "",
+    results_date: exam.results_date ?? "",
   });
 
   const save = useMutation({
@@ -91,6 +94,7 @@ function ExamPage() {
           target_hours: form.target_hours === "" ? null : Number(form.target_hours),
           notes: form.notes || null,
           exam_date: exam.has_session && form.exam_date ? form.exam_date : null,
+          results_date: exam.has_session && form.results_date ? form.results_date : null,
         })
         .eq("id", id);
       if (error) throw error;
@@ -241,6 +245,17 @@ function ExamPage() {
                 )}
               </div>
             </div>
+            {(form.status === "booked" || form.status === "sat") && (
+              <div className="space-y-1.5">
+                <Label htmlFor="results">Results date</Label>
+                <Input
+                  id="results"
+                  type="date"
+                  value={form.results_date}
+                  onChange={(e) => setForm({ ...form, results_date: e.target.value })}
+                />
+              </div>
+            )}
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label htmlFor="score">Score</Label>
@@ -318,6 +333,7 @@ type Session = {
   minutes: number;
   topic: string | null;
   note: string | null;
+  source?: string | null;
 };
 
 function SessionForm({
@@ -429,7 +445,10 @@ function SessionRow({ s, examId }: { s: Session; examId: string }) {
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["sessions", examId] }),
-    onError: (e: Error) => toast.error(isOfflineError(e.message) ? OFFLINE_TEXT : e.message || "Could not delete session"),
+    onError: (e: Error) =>
+      toast.error(
+        isOfflineError(e.message) ? OFFLINE_TEXT : e.message || "Could not delete session",
+      ),
   });
   if (editing)
     return (
@@ -454,17 +473,23 @@ function SessionRow({ s, examId }: { s: Session; examId: string }) {
           {s.note ? `. ${s.note}` : ""}
         </p>
       </div>
-      <button className="text-sm text-primary" onClick={() => setEditing(true)}>
-        Edit
-      </button>
-      <button
-        className="text-sm text-destructive"
-        onClick={() => {
-          if (confirm("Delete this session?")) del.mutate();
-        }}
-      >
-        Delete
-      </button>
+      {s.source === "tracked" ? (
+        <span className="text-sm text-muted-foreground">Tracked</span>
+      ) : (
+        <>
+          <button className="text-sm text-primary" onClick={() => setEditing(true)}>
+            Edit
+          </button>
+          <button
+            className="text-sm text-destructive"
+            onClick={() => {
+              if (confirm("Delete this session?")) del.mutate();
+            }}
+          >
+            Delete
+          </button>
+        </>
+      )}
     </li>
   );
 }
