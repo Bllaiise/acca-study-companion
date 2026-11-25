@@ -76,7 +76,7 @@
   --chip-green-fg: #166534;
   --chip-red: #fde8e8;
   --chip-red-fg: #b91c1c;
-  --margin-rule: #e3a29d;
+  --margin-rule: #d9776f;
   --highlighter: #fff0a0;
 }
 
@@ -140,7 +140,7 @@
 
 /* Answer booklet: red margin rule beside study text, highlighter marks. The one bold move. */
 @utility booklet-margin {
-  border-left: 1px solid var(--margin-rule);
+  border-left: 2px solid var(--margin-rule);
   padding-left: 1rem;
 }
 mark {
