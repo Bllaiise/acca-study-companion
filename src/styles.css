@@ -1,11 +1,13 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+@import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
+@import "@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-sans);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -45,25 +47,25 @@
 
 :root {
   --radius: 0.75rem;
-  --background: #ffffff;
-  --foreground: #111827;
+  --background: #fdfdfb;
+  --foreground: #1c2230;
   --card: #ffffff;
-  --card-foreground: #111827;
+  --card-foreground: #1c2230;
   --popover: #ffffff;
-  --popover-foreground: #111827;
-  --primary: #b45309;
+  --popover-foreground: #1c2230;
+  --primary: #8a6116;
   --primary-foreground: #ffffff;
-  --secondary: #f3f4f6;
-  --secondary-foreground: #111827;
-  --muted: #f3f4f6;
-  --muted-foreground: #6b7280;
-  --accent: #fef3e2;
-  --accent-foreground: #7c3a06;
+  --secondary: #f1f2ef;
+  --secondary-foreground: #1c2230;
+  --muted: #eeefec;
+  --muted-foreground: #5d6370;
+  --accent: #f6efe1;
+  --accent-foreground: #5e420e;
   --destructive: #b91c1c;
   --destructive-foreground: #ffffff;
-  --border: #e5e7eb;
-  --input: #d1d5db;
-  --ring: #b45309;
+  --border: #e4e4e0;
+  --input: #cfd1cc;
+  --ring: #8a6116;
   --chip-grey: #f3f4f6;
   --chip-grey-fg: #4b5563;
   --chip-blue: #e0ecfd;
@@ -74,6 +76,8 @@
   --chip-green-fg: #166534;
   --chip-red: #fde8e8;
   --chip-red-fg: #b91c1c;
+  --margin-rule: #e3a29d;
+  --highlighter: #fff0a0;
 }
 
 /* Dark is opt-in only: the .dark class is set from the header toggle, never from the OS setting. */
@@ -84,7 +88,7 @@
   --card-foreground: #e5e7eb;
   --popover: #181b21;
   --popover-foreground: #e5e7eb;
-  --primary: #f59e0b;
+  --primary: #e0b765;
   --primary-foreground: #111827;
   --secondary: #23272f;
   --secondary-foreground: #e5e7eb;
@@ -96,7 +100,7 @@
   --destructive-foreground: #111827;
   --border: rgb(255 255 255 / 10%);
   --input: rgb(255 255 255 / 16%);
-  --ring: #f59e0b;
+  --ring: #e0b765;
   --chip-grey: #2a2e36;
   --chip-grey-fg: #d1d5db;
   --chip-blue: #1e2a44;
@@ -107,6 +111,8 @@
   --chip-green-fg: #b7e4c7;
   --chip-red: #3b1c1c;
   --chip-red-fg: #fecaca;
+  --margin-rule: #7a3a36;
+  --highlighter: #5c5220;
 }
 
 @layer base {
@@ -130,4 +136,15 @@
     font-weight: 600;
     letter-spacing: -0.01em;
   }
+}
+
+/* Answer booklet: red margin rule beside study text, highlighter marks. The one bold move. */
+@utility booklet-margin {
+  border-left: 1px solid var(--margin-rule);
+  padding-left: 1rem;
+}
+mark {
+  background: linear-gradient(transparent 12%, var(--highlighter) 12%, var(--highlighter) 88%, transparent 88%);
+  color: inherit;
+  padding-inline: 0.1em;
 }
