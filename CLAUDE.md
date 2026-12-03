@@ -10,10 +10,10 @@ Then read only the handover/ file the task needs. Also read roadmap.md when it e
 
 ## Rules
 - Make changes in git, not in Lovable chat. Chat spends credits.
-- Before committing, run `npx tsc --noEmit`, `npx eslint --fix` and `bunx vitest run`.
+- Before committing, run `npx tsc --noEmit`, `npx eslint --fix` and `bunx vitest run`. If AGENTS.md also asks for `bun run build`, run that too. It regenerates the route tree.
 - Commit as `Blaise Bokor <blaise.bokor@gaec.gov.gh>`. Never force push or rewrite pushed history.
 - Pull with rebase and push to `main`. Wait about 2 minutes for Lovable to sync, then deploy. Docs-only changes need no deploy.
-- Database changes: run the SQL with Lovable `query_database` and save the same SQL in `drizzle/migrations`.
+- Database changes: run the SQL with Lovable `query_database` and save the same SQL in `drizzle/migrations`. This is Blaise's chosen practice. If AGENTS.md says to leave migrations to Lovable, this rule wins.
 - Do not build a new feature or app without asking Blaise. Keep fixes small.
 - After a change, update the handover file it affects.
 
