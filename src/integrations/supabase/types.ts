@@ -382,6 +382,7 @@ export type Database = {
         }[];
       };
       hub_signing_key: { Args: never; Returns: string };
+      linked_sources: { Args: never; Returns: string };
       hub_store_signing_key: { Args: { _jwk: string }; Returns: string };
       check_cron_secret: { Args: { _secret: string }; Returns: boolean };
       is_owner: { Args: never; Returns: boolean };

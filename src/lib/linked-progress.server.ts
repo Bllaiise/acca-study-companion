@@ -1,4 +1,4 @@
-// Server only: the ATX and AA progress links (aggregate counts, no personal content). Not in the client bundle.
+// Server only: fetches ATX and AA progress (aggregate counts, no personal content). Not in the client bundle.
 import { fetchLinked, trackedSessions, type Sources } from "./linked-progress";
 
 /** Tracked days come back for the last 60 days; stored tracked sessions in that window are replaced. */
@@ -6,10 +6,23 @@ const TRACKED_WINDOW_DAYS = 58;
 
 type Admin = (typeof import("@/integrations/supabase/client.server"))["supabaseAdmin"];
 
-export const LINKED_SOURCES: Sources = {
-  ATX: "https://atx-study-bsb.lovable.app/api/progress/80e6ee035f76e1b31750b3518db04408",
-  AA: "https://aa-study-bsb.lovable.app/api/progress/29dc7107d8f468fdd8e4481c8308a072",
-};
+/** The links hold secret tokens, so they live in the vault (`acca_linked_sources`, JSON), read by a service-role-only function. */
+export async function linkedSources(admin: Admin): Promise<Sources> {
+  const { data, error } = await admin.rpc("linked_sources");
+  if (error || typeof data !== "string" || !data) return {};
+  try {
+    const parsed: unknown = JSON.parse(data);
+    if (!parsed || typeof parsed !== "object") return {};
+    const out: Sources = {};
+    for (const code of ["ATX", "AA"] as const) {
+      const url = (parsed as Record<string, unknown>)[code];
+      if (typeof url === "string" && url.startsWith("https://")) out[code] = url;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
 
 /** The links are Blaise's own progress, so tracked time goes only to his exams. */
 export const LINKED_OWNER = "f95b4b90-8cbb-4c2f-a400-6ec3583653b8";
@@ -17,10 +30,13 @@ export const LINKED_OWNER = "f95b4b90-8cbb-4c2f-a400-6ec3583653b8";
 /** Fetch both apps and upsert what came back. Returns the problems, if any. */
 export async function refreshLinkedProgress(
   admin: Admin,
-  sources: Sources = LINKED_SOURCES,
+  sources?: Sources,
   fetchImpl: typeof fetch = fetch,
 ) {
-  const { rows, problems } = await fetchLinked(sources, fetchImpl);
+  const src = sources ?? (await linkedSources(admin));
+  if (!src.ATX && !src.AA)
+    return { updated: [] as string[], problems: ["Linked progress (links missing)"] };
+  const { rows, problems } = await fetchLinked(src, fetchImpl);
   if (rows.length) {
     const now = new Date().toISOString();
     const { error } = await admin.from("linked_progress").upsert(
